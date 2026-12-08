@@ -149,6 +149,7 @@
     .theme-ch10 { background: linear-gradient(135deg, #be185d 0%, #e11d48 100%); }
     .theme-risk { background: linear-gradient(135deg, #4338ca 0%, #7c3aed 100%); }
     .theme-form { background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%); }
+    .theme-howto { background: linear-gradient(135deg, #92400e 0%, #d97706 100%); }
 
     .face.back.theme-ch4  { background: linear-gradient(135deg, #1e3a8a 0%, #075985 100%); }
     .face.back.theme-ch16 { background: linear-gradient(135deg, #4c1d95 0%, #6b21a8 100%); }
@@ -157,6 +158,7 @@
     .face.back.theme-ch10 { background: linear-gradient(135deg, #881337 0%, #9f1239 100%); }
     .face.back.theme-risk { background: linear-gradient(135deg, #312e81 0%, #5b21b6 100%); }
     .face.back.theme-form { background: linear-gradient(135deg, #134e4a 0%, #1e3a8a 100%); }
+    .face.back.theme-howto { background: linear-gradient(135deg, #78350f 0%, #92400e 100%); }
 
     .card-top {
       display: flex;
@@ -277,6 +279,52 @@
       color: var(--text);
     }
 
+    /* Swipe animation */
+    .stage {
+      overflow: hidden;
+    }
+    .card.swipe-left {
+      animation: swipeLeft 0.32s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    .card.swipe-right {
+      animation: swipeRight 0.32s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    @keyframes swipeLeft {
+      0%   { transform: translateX(0)      rotateY(0);   opacity: 1; }
+      100% { transform: translateX(-110%)  rotateY(-15deg); opacity: 0; }
+    }
+    @keyframes swipeRight {
+      0%   { transform: translateX(0)      rotateY(0);   opacity: 1; }
+      100% { transform: translateX(110%)   rotateY(15deg);  opacity: 0; }
+    }
+    /* Swipe hint arrows */
+    .swipe-hint {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      pointer-events: none;
+      user-select: none;
+    }
+    .swipe-hint span { opacity: 0.7; }
+
+    /* Note box */
+    .note-box {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: clamp(0.82rem, 2.9vw, 0.9rem);
+      color: #fde047;
+      white-space: pre-line;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+
     .done-banner {
       display: none;
       width: 100%;
@@ -334,6 +382,11 @@
     </div>
   </div>
 
+  <div class="swipe-hint">
+    <span>← Vuốt phải: thẻ trước</span>
+    <span>Vuốt trái: thẻ tiếp →</span>
+  </div>
+
   <div class="stage" id="stage">
     <div class="card" id="card" onclick="flipCard()">
       <div class="face front" id="frontFace">
@@ -361,6 +414,7 @@
           <div class="lang-box">
             <div class="answer-text" id="aVi"></div>
           </div>
+          <div class="note-box" id="noteBox" style="display:none;"></div>
         </div>
         <div class="flip-hint">Tap / Click to flip back</div>
       </div>
@@ -682,6 +736,58 @@ $$\\text{OCF}_2 = \\text{Net Income} + \\text{Depreciation}$$
 $$\\text{OCF}_3 = (\\text{Sales} - \\text{Costs})(1 - T_C) + \\text{Depr.} \\times T_C$$`,
         aEn: "$\\text{NPV}$ measures the dollar value added by a project today. $\\text{IRR}$ is the break-even discount rate that makes $\\text{NPV} = 0$. All three $\\text{OCF}$ formulas give the exact same result when there is no interest expense.",
         aVi: "$\\text{NPV}$ đo lường giá trị tiền tăng thêm hôm nay (chấp nhận nếu $\\text{NPV} > 0$). $\\text{IRR}$ là tỷ suất chiết khấu làm $\\text{NPV} = 0$ (chấp nhận nếu $\\text{IRR} > R$). Cả 3 cách tính $\\text{OCF}$ cho kết quả giống nhau khi không có chi phí lãi vay."
+      },
+
+      // === PART C: HOW-TO GUIDES ===
+      {
+        part: "Part C • How-To",
+        cat: "howto",
+        topic: "How-To • NAL (Leasing)",
+        qEn: "How to calculate NAL (Net Advantage to Leasing)?",
+        qVi: "Cách tính NAL (Lợi ích ròng từ việc thuê)?",
+        formula: `$$\\text{NAL} = C_0 - \\sum_{t=1}^{n} \\frac{L_t(1-T_C) - \\text{Depr}_t \\cdot T_C}{(1+R_D(1-T_C))^t} - \\frac{S_n(1-T_C)}{(1+R_D(1-T_C))^n}$$`,
+        aEn: "Step 1 — List inputs: Asset cost $C_0$, annual lease payment $L$, tax rate $T_C$, annual depreciation $\\text{Depr}$, after-tax salvage $S_n$, years $n$, after-tax debt rate $r = R_D(1-T_C)$.\n\nStep 2 — Compute each year's net outflow:\n  After-tax lease = $L(1-T_C)$\n  Lost dep. shield = $\\text{Depr} \\times T_C$\n  Year outflow = After-tax lease + Lost dep. shield\n\nStep 3 — PV of all outflows using $r$ as discount rate.\n\nStep 4 — Add PV of lost salvage (if any) at year $n$.\n\nStep 5 — NAL = $C_0$ − PV(outflows) − PV(salvage).\n\nDecision: If NAL > 0 → lease; if NAL < 0 → buy.",
+        aVi: "Bước 1 — Liệt kê dữ liệu: Giá mua $C_0$, tiền thuê hàng năm $L$, thuế suất $T_C$, khấu hao $\\text{Depr}$, giá trị thanh lý sau thuế $S_n$, số năm $n$, lãi vay sau thuế $r = R_D(1-T_C)$.\n\nBước 2 — Tính dòng ra từng năm:\n  Tiền thuê sau thuế = $L(1-T_C)$\n  Tấm chắn thuế KH bị mất = $\\text{Depr} \\times T_C$\n  Dòng ra mỗi năm = Hai khoản trên cộng lại\n\nBước 3 — Chiết khấu toàn bộ dòng ra về hiện tại với $r$.\n\nBước 4 — Cộng thêm PV giá trị thanh lý bị mất (nếu có) ở năm $n$.\n\nBước 5 — NAL = $C_0$ − PV(dòng ra) − PV(thanh lý).\n\nQuyết định: NAL > 0 → thuê; NAL < 0 → mua.",
+        note: "⚠️ Lưu ý:\n• Lãi suất chiết khấu NAL luôn dùng lãi suất vay SAU THUẾ: $r = R_D(1-T_C)$ — không dùng WACC.\n• Tấm chắn thuế KH bị mất là chi phí của bên đi thuê (vì không được khấu hao).\n• Nếu đề cho straight-line depreciation: Depr = C₀ / n.\n• Giá trị thanh lý: nếu book value = 0 thì toàn bộ salvage phải đóng thuế: $S_n(1-T_C)$."
+      },
+      {
+        part: "Part C • How-To",
+        cat: "howto",
+        topic: "How-To • IRR",
+        qEn: "How to calculate IRR (Internal Rate of Return)?",
+        qVi: "Cách tính IRR (Tỷ suất hoàn vốn nội bộ)?",
+        formula: `$$0 = -CF_0 + \\frac{CF_1}{(1+\\text{IRR})} + \\frac{CF_2}{(1+\\text{IRR})^2} + \\cdots + \\frac{CF_n}{(1+\\text{IRR})^n}$$
+$$\\text{IRR} \\approx r_L + \\frac{NPV_L}{NPV_L - NPV_H}(r_H - r_L)$$`,
+        aEn: "Step 1 — Write out all cash flows: $-CF_0$ at t=0, then $CF_1, CF_2, \\ldots, CF_n$.\n\nStep 2 — Set NPV = 0 and solve for $r$ (= IRR). For simple 1–2 year problems, solve algebraically.\n\nStep 3 — For multi-year problems, use linear interpolation:\n  a. Try a low rate $r_L$ → compute $NPV_L > 0$\n  b. Try a high rate $r_H$ → compute $NPV_H < 0$\n  c. Apply formula above.\n\nStep 4 — Decision: Accept if IRR > required return $R$; reject if IRR < $R$.\n\nStep 5 — If comparing two mutually exclusive projects, use NPV, not IRR.",
+        aVi: "Bước 1 — Liệt kê tất cả dòng tiền: $-CF_0$ tại t=0, rồi $CF_1, CF_2, \\ldots, CF_n$.\n\nBước 2 — Đặt NPV = 0, giải ra $r$ (= IRR). Với bài 1–2 kỳ, giải đại số trực tiếp.\n\nBước 3 — Với nhiều kỳ, dùng nội suy tuyến tính:\n  a. Chọn $r_L$ thấp → tính được $NPV_L > 0$\n  b. Chọn $r_H$ cao → tính được $NPV_H < 0$\n  c. Áp dụng công thức nội suy ở trên.\n\nBước 4 — Quyết định: Chấp nhận nếu IRR > R; từ chối nếu IRR < R.\n\nBước 5 — So sánh hai dự án loại trừ nhau → dùng NPV, không dùng IRR.",
+        note: "⚠️ Lưu ý:\n• Nội suy tuyến tính chỉ cho kết quả xấp xỉ — càng chọn r_L và r_H gần nhau thì càng chính xác.\n• Dòng tiền đổi dấu nhiều lần → có thể có nhiều IRR → phải dùng NPV.\n• Với annuity đều: $CF_0 = CF \\times \\text{PVIFA}(r,n)$ → tra bảng tìm $r$.\n• IRR không phân biệt được quy mô dự án → NPV vẫn là tiêu chuẩn chính."
+      },
+      {
+        part: "Part C • How-To",
+        cat: "howto",
+        topic: "How-To • OCF",
+        qEn: "How to calculate Operating Cash Flow (OCF) in 3 ways?",
+        qVi: "Cách tính Dòng tiền hoạt động (OCF) theo 3 cách?",
+        formula: `$$\\text{OCF}_1 = \\text{Sales} - \\text{Costs} - \\text{Taxes}$$
+$$\\text{OCF}_2 = \\text{Net Income} + \\text{Depr}$$
+$$\\text{OCF}_3 = (\\text{Sales} - \\text{Costs})(1-T_C) + \\text{Depr} \\cdot T_C$$`,
+        aEn: "Method 1 (Top-down):\n  Sales − Cash costs − Taxes paid = OCF\n  Taxes = (Sales − Costs − Depr) × $T_C$\n  → Plug in numbers directly.\n\nMethod 2 (Bottom-up):\n  Net Income = (Sales − Costs − Depr)(1 − $T_C$)\n  OCF = Net Income + Depr\n  → Useful when NI is given.\n\nMethod 3 (Tax-shield):\n  OCF = (Sales − Costs)(1 − $T_C$) + Depr × $T_C$\n  → Best for seeing the depreciation tax shield clearly.\n\nAll three methods produce the same OCF number.",
+        aVi: "Cách 1 (Top-down):\n  OCF = Doanh thu − Chi phí tiền mặt − Thuế nộp\n  Thuế = (Doanh thu − Chi phí − Khấu hao) × $T_C$\n  → Thay số trực tiếp.\n\nCách 2 (Bottom-up):\n  Lợi nhuận ròng = (Doanh thu − Chi phí − KH)(1 − $T_C$)\n  OCF = Lợi nhuận ròng + Khấu hao\n  → Tiện khi đề đã cho Net Income.\n\nCách 3 (Tấm chắn thuế):\n  OCF = (Doanh thu − Chi phí)(1 − $T_C$) + KH × $T_C$\n  → Dễ thấy tấm chắn thuế khấu hao.\n\nCả 3 cách cho cùng một kết quả OCF.",
+        note: "⚠️ Lưu ý:\n• Khấu hao (Depr) KHÔNG phải dòng tiền ra — nó chỉ tạo tấm chắn thuế $\\text{Depr} \\times T_C$.\n• Chi phí lãi vay KHÔNG tính vào OCF (đã tính trong WACC).\n• Nếu đề cho NWC thay đổi: $\\Delta$NWC là dòng tiền ra tại đầu kỳ, thu hồi cuối dự án.\n• Project CF = OCF − $\\Delta$NWC − Capital Spending (CapEx)."
+      },
+      {
+        part: "Part C • How-To",
+        cat: "howto",
+        topic: "How-To • Cash Cycle",
+        qEn: "How to calculate Operating Cycle and Cash Cycle step by step?",
+        qVi: "Cách tính Chu kỳ hoạt động và Chu kỳ tiền mặt từng bước?",
+        formula: `$$\\text{Inv. Period} = \\frac{365}{\\text{COGS}/\\text{Inventory}} = \\frac{\\text{Inventory} \\times 365}{\\text{COGS}}$$
+$$\\text{AR Period} = \\frac{\\text{AR} \\times 365}{\\text{Sales}}, \\quad \\text{AP Period} = \\frac{\\text{AP} \\times 365}{\\text{COGS}}$$
+$$\\text{OC} = \\text{Inv. Period} + \\text{AR Period}$$
+$$\\text{Cash Cycle} = \\text{OC} - \\text{AP Period}$$`,
+        aEn: "Step 1 — Read the balance sheet for Inventory, AR, AP.\nRead the income statement for Sales and COGS.\n\nStep 2 — Inventory Turnover = COGS / Inventory\n  Inventory Period = 365 / Inventory Turnover\n\nStep 3 — AR Turnover = Sales / AR\n  AR Period = 365 / AR Turnover\n\nStep 4 — AP Turnover = COGS / AP\n  AP Period = 365 / AP Turnover\n\nStep 5 — Operating Cycle = Inv. Period + AR Period\n\nStep 6 — Cash Cycle = Operating Cycle − AP Period\n\nInterpretation: Cash Cycle = days the firm must fund operations with its own money.",
+        aVi: "Bước 1 — Lấy Hàng tồn kho, Phải thu (AR), Phải trả (AP) từ Bảng CĐKT; Doanh thu và COGS từ Báo cáo KQKD.\n\nBước 2 — Vòng quay tồn kho = COGS / Tồn kho\n  Kỳ tồn kho = 365 / Vòng quay tồn kho\n\nBước 3 — Vòng quay phải thu = Doanh thu / AR\n  Kỳ thu tiền = 365 / Vòng quay phải thu\n\nBước 4 — Vòng quay phải trả = COGS / AP\n  Kỳ phải trả = 365 / Vòng quay phải trả\n\nBước 5 — Chu kỳ hoạt động = Kỳ tồn kho + Kỳ thu tiền\n\nBước 6 — Chu kỳ tiền mặt = Chu kỳ hoạt động − Kỳ phải trả\n\nÝ nghĩa: Chu kỳ tiền mặt = số ngày công ty phải tự bỏ vốn tài trợ hoạt động.",
+        note: "⚠️ Lưu ý:\n• Luôn dùng COGS (không dùng Sales) cho vòng quay tồn kho và phải trả.\n• Nếu đề cho số trung bình (đầu kỳ + cuối kỳ)/2 thì dùng số đó thay vì số cuối kỳ.\n• Cash Cycle ngắn = tốt (vốn bị kẹt ít hơn).\n• Muốn rút ngắn Cash Cycle: giảm Inv. Period, giảm AR Period, hoặc tăng AP Period (trả tiền chậm hơn)."
       }
     ];
 
@@ -694,7 +800,8 @@ $$\\text{OCF}_3 = (\\text{Sales} - \\text{Costs})(1 - T_C) + \\text{Depr.} \\tim
       { id: "ch27", label: "Ch.27 Lease" },
       { id: "ch18", label: "Ch.18 Short-Term" },
       { id: "ch10", label: "Ch.10/11 CF" },
-      { id: "risk", label: "Topic 6 Risk" }
+      { id: "risk", label: "Topic 6 Risk" },
+      { id: "howto", label: "📋 How-To Guide" }
     ];
 
     let activeFilter = "all";
@@ -723,7 +830,7 @@ $$\\text{OCF}_3 = (\\text{Sales} - \\text{Costs})(1 - T_C) + \\text{Depr.} \\tim
 
     function getFilteredCards() {
       if (activeFilter === "all") return [...CARDS];
-      if (activeFilter === "partA") return CARDS.filter(c => c.cat !== "form");
+      if (activeFilter === "partA") return CARDS.filter(c => c.cat !== "form" && c.cat !== "howto");
       return CARDS.filter(c => c.cat === activeFilter);
     }
 
@@ -780,6 +887,13 @@ $$\\text{OCF}_3 = (\\text{Sales} - \\text{Costs})(1 - T_C) + \\text{Depr.} \\tim
       } else {
         fBox.style.display = "none";
       }
+      const nBox = document.getElementById("noteBox");
+      if (c.note) {
+        nBox.style.display = "block";
+        nBox.textContent = c.note;
+      } else {
+        nBox.style.display = "none";
+      }
       renderMath();
       updateStats();
     }
@@ -811,21 +925,45 @@ $$\\text{OCF}_3 = (\\text{Sales} - \\text{Costs})(1 - T_C) + \\text{Depr.} \\tim
       cardEl.classList.toggle("flipped");
     }
 
+    function animateCard(direction, callback) {
+      const cls = direction === "left" ? "swipe-left" : "swipe-right";
+      cardEl.classList.add(cls);
+      cardEl.addEventListener("animationend", function handler() {
+        cardEl.classList.remove(cls);
+        cardEl.removeEventListener("animationend", handler);
+        callback();
+      });
+    }
+
     function nextCard() {
       if (idx < deck.length - 1) {
-        idx++;
-        renderCard();
+        animateCard("left", () => { idx++; renderCard(); });
       } else {
-        showDone();
+        animateCard("left", () => showDone());
       }
     }
 
     function prevCard() {
       if (idx > 0) {
-        idx--;
-        renderCard();
+        animateCard("right", () => { idx--; renderCard(); });
       }
     }
+
+    // Touch swipe support
+    let touchStartX = 0;
+    let touchStartY = 0;
+    stageEl.addEventListener("touchstart", e => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    stageEl.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+        if (dx < 0) nextCard(); // swipe left → next
+        else prevCard();         // swipe right → prev
+      }
+    }, { passive: true });
 
     function markCard(state) {
       statusMap.set(deck[idx], state);
