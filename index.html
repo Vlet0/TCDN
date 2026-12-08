@@ -788,6 +788,33 @@ $$\\text{Cash Cycle} = \\text{OC} - \\text{AP Period}$$`,
         aEn: "Step 1 — Read the balance sheet for Inventory, AR, AP.\nRead the income statement for Sales and COGS.\n\nStep 2 — Inventory Turnover = COGS / Inventory\n  Inventory Period = 365 / Inventory Turnover\n\nStep 3 — AR Turnover = Sales / AR\n  AR Period = 365 / AR Turnover\n\nStep 4 — AP Turnover = COGS / AP\n  AP Period = 365 / AP Turnover\n\nStep 5 — Operating Cycle = Inv. Period + AR Period\n\nStep 6 — Cash Cycle = Operating Cycle − AP Period\n\nInterpretation: Cash Cycle = days the firm must fund operations with its own money.",
         aVi: "Bước 1 — Lấy Hàng tồn kho, Phải thu (AR), Phải trả (AP) từ Bảng CĐKT; Doanh thu và COGS từ Báo cáo KQKD.\n\nBước 2 — Vòng quay tồn kho = COGS / Tồn kho\n  Kỳ tồn kho = 365 / Vòng quay tồn kho\n\nBước 3 — Vòng quay phải thu = Doanh thu / AR\n  Kỳ thu tiền = 365 / Vòng quay phải thu\n\nBước 4 — Vòng quay phải trả = COGS / AP\n  Kỳ phải trả = 365 / Vòng quay phải trả\n\nBước 5 — Chu kỳ hoạt động = Kỳ tồn kho + Kỳ thu tiền\n\nBước 6 — Chu kỳ tiền mặt = Chu kỳ hoạt động − Kỳ phải trả\n\nÝ nghĩa: Chu kỳ tiền mặt = số ngày công ty phải tự bỏ vốn tài trợ hoạt động.",
         note: "⚠️ Lưu ý:\n• Luôn dùng COGS (không dùng Sales) cho vòng quay tồn kho và phải trả.\n• Nếu đề cho số trung bình (đầu kỳ + cuối kỳ)/2 thì dùng số đó thay vì số cuối kỳ.\n• Cash Cycle ngắn = tốt (vốn bị kẹt ít hơn).\n• Muốn rút ngắn Cash Cycle: giảm Inv. Period, giảm AR Period, hoặc tăng AP Period (trả tiền chậm hơn)."
+      },
+      {
+        part: "Part C • How-To",
+        cat: "howto",
+        topic: "How-To • EFN (Financial Planning)",
+        qEn: "How to calculate EFN (External Financing Needed) step by step?",
+        qVi: "Cách tính EFN (Nhu cầu tài trợ bên ngoài) từng bước?",
+        formula: `$$\\text{EFN} = \\left(\\frac{A}{S}\\right)\\Delta S - \\left(\\frac{L^*}{S}\\right)\\Delta S - \\text{PM} \\times S_1 \\times b$$
+$$\\text{Full-Capacity Sales} = \\frac{\\text{Current Sales}}{\\text{Capacity \\%}}$$
+$$\\text{Required Assets} = \\frac{\\text{Projected Sales}}{\\text{Full-Capacity Sales}} \\times \\text{Fixed Assets}$$`,
+        aEn: "Step 1 — Identify inputs from the balance sheet and income statement:\n  A = total assets that vary with sales\n  S = current sales\n  L* = spontaneous liabilities (Accounts Payable + Accruals)\n  PM = Net Income / Sales (profit margin)\n  b = retention ratio = 1 − dividend payout ratio\n  S₁ = projected sales = S × (1 + growth rate)\n  ΔS = S₁ − S\n\nStep 2 — Calculate each term:\n  Assets needed: (A/S) × ΔS\n  Self-financing liabilities: (L*/S) × ΔS\n  Addition to retained earnings: PM × S₁ × b\n\nStep 3 — EFN = Assets needed − Self-financing liabilities − Addition to RE\n\nIf EFN > 0 → firm needs to raise external funds (borrow or issue equity).\nIf EFN < 0 → firm has surplus funds (can pay extra dividends or repay debt).\n\nStep 4 (if firm is not at full capacity):\n  Full-Capacity Sales = Current Sales / Capacity %\n  Required Fixed Assets = (S₁ / Full-Capacity Sales) × Current Fixed Assets\n  Use Required Fixed Assets instead of projected full assets in Step 2.",
+        aVi: "Bước 1 — Xác định dữ liệu từ bảng CĐKT và KQKD:\n  A = tổng tài sản biến động theo doanh thu\n  S = doanh thu hiện tại\n  L* = nợ phải trả tự phát (Phải trả người bán + Chi phí phải trả)\n  PM = Lợi nhuận ròng / Doanh thu\n  b = tỷ lệ giữ lại = 1 − tỷ lệ trả cổ tức\n  S₁ = doanh thu dự kiến = S × (1 + g)\n  ΔS = S₁ − S\n\nBước 2 — Tính từng thành phần:\n  Tài sản cần thêm: (A/S) × ΔS\n  Nợ tự tài trợ: (L*/S) × ΔS\n  Lợi nhuận giữ lại tăng thêm: PM × S₁ × b\n\nBước 3 — EFN = Tài sản cần thêm − Nợ tự tài trợ − Lợi nhuận giữ lại tăng thêm\n\nEFN > 0 → cần huy động vốn bên ngoài (vay hoặc phát hành cổ phiếu).\nEFN < 0 → thừa vốn (có thể trả thêm cổ tức hoặc trả nợ trước hạn).\n\nBước 4 (nếu chưa dùng hết công suất):\n  Doanh thu tối đa = Doanh thu hiện tại / % Công suất đang dùng\n  Tài sản cố định cần thiết = (S₁ / Doanh thu tối đa) × Tài sản cố định hiện tại\n  Thay giá trị này vào bước 2 thay vì nhân thẳng tỷ lệ A/S.",
+        note: "⚠️ Lưu ý:\n• L* chỉ gồm nợ TỰ PHÁT theo doanh thu (AP, accruals) — KHÔNG tính vay ngắn hạn hay nợ dài hạn.\n• Nếu đề nói tài sản cố định ở mức 100% công suất → dùng công thức bình thường (A/S × ΔS).\n• Nếu chưa đủ công suất → tài sản cố định KHÔNG tăng cho đến khi vượt ngưỡng full-capacity sales.\n• b = 1 nếu không chia cổ tức; b = 0 nếu chia hết lợi nhuận.\n• Kiểm tra: EFN = ΔAssets − ΔLiabilities − ΔEquity (cách đối chiếu nhanh)."
+      },
+      {
+        part: "Part C • How-To",
+        cat: "howto",
+        topic: "How-To • Value of the Company (M&M)",
+        qEn: "How to calculate the Value of a Levered Firm and WACC under M&M with taxes?",
+        qVi: "Cách tính Giá trị công ty có vay nợ và WACC theo M&M có thuế?",
+        formula: `$$V_L = V_U + T_C \\times D$$
+$$V_U = \\frac{\\text{EBIT}(1 - T_C)}{R_U}$$
+$$\\text{WACC} = \\frac{E}{V_L} R_E + \\frac{D}{V_L} R_D (1 - T_C)$$
+$$R_E = R_U + (R_U - R_D)\\frac{D}{E}(1 - T_C)$$`,
+        aEn: "Step 1 — Find V_U (unlevered firm value):\n  V_U = EBIT × (1 − T_C) / R_U\n  where R_U = required return if the firm had zero debt.\n\nStep 2 — Find V_L (levered firm value):\n  V_L = V_U + T_C × D\n  (Tax shield adds value equal to T_C × total debt D)\n\nStep 3 — Split V_L into equity and debt:\n  V_L = E + D  →  E = V_L − D\n\nStep 4 — Find R_E (cost of levered equity) using M&M Prop. II:\n  R_E = R_U + (R_U − R_D) × (D/E) × (1 − T_C)\n\nStep 5 — Compute WACC:\n  WACC = (E/V_L) × R_E + (D/V_L) × R_D × (1 − T_C)\n\nCheck: WACC < R_U (leverage reduces WACC when taxes exist).",
+        aVi: "Bước 1 — Tính V_U (giá trị công ty không vay nợ):\n  V_U = EBIT × (1 − T_C) / R_U\n  Trong đó R_U = tỷ suất yêu cầu nếu công ty không có nợ.\n\nBước 2 — Tính V_L (giá trị công ty có vay nợ):\n  V_L = V_U + T_C × D\n  (Tấm chắn thuế lãi vay làm tăng giá trị đúng bằng T_C × D)\n\nBước 3 — Tách V_L thành vốn chủ và nợ:\n  V_L = E + D  →  E = V_L − D\n\nBước 4 — Tính R_E (chi phí vốn chủ sở hữu có đòn bẩy) theo M&M Prop. II:\n  R_E = R_U + (R_U − R_D) × (D/E) × (1 − T_C)\n\nBước 5 — Tính WACC:\n  WACC = (E/V_L) × R_E + (D/V_L) × R_D × (1 − T_C)\n\nKiểm tra: WACC < R_U khi có thuế (đòn bẩy làm giảm WACC).",
+        note: "⚠️ Lưu ý:\n• R_U thường được đề cho trực tiếp, hoặc tính từ công ty unlevered tương đương.\n• D trong công thức là giá trị THỊ TRƯỜNG của nợ, không phải giá trị sổ sách.\n• Nếu đề hỏi 'giá trị vốn chủ E' → E = V_L − D (không phải V_U − D).\n• Tấm chắn thuế T_C × D chỉ có giá trị khi công ty có lợi nhuận để khấu trừ thuế.\n• Không có thuế (M&M gốc): V_L = V_U, WACC không đổi, R_E = R_U + (R_U − R_D)(D/E)."
       }
     ];
 
