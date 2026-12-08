@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Corporate Finance (INS3273) — Flashcard Game</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 28px;
+      touch-action: manipulation;
+    }
+    header {
+      width: 100%;
+      max-width: 760px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Filter pills: horizontal scroll on mobile, wrap on desktop */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      max-width: 760px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .pill:hover { background: rgba(255,255,255,0.12); }
+    .pill.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    /* Progress bar */
+    .stats-bar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+      padding: 0 2px;
+    }
+    .stats-bar strong { color: var(--text); }
+    .progress-track {
+      width: 100%;
+      max-width: 680px;
+      height: 7px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      transition: width 0.25s ease;
+    }
+
+    /* 3D Flashcard using CSS grid so card auto-sizes cleanly on mobile */
+    .stage {
+      width: 100%;
+      max-width: 680px;
+      perspective: 1200px;
+      margin-bottom: 16px;
+    }
+    .card {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    .face {
+      grid-area: 1 / 1;
+      min-height: 300px;
+      width: 100%;
+      min-width: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.42);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .face.back { transform: rotateY(180deg); }
+
+    /* Topic color themes */
+    .theme-ch4  { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); }
+    .theme-ch16 { background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%); }
+    .theme-ch27 { background: linear-gradient(135deg, #0f766e 0%, #059669 100%); }
+    .theme-ch18 { background: linear-gradient(135deg, #b45309 0%, #ea580c 100%); }
+    .theme-ch10 { background: linear-gradient(135deg, #be185d 0%, #e11d48 100%); }
+    .theme-risk { background: linear-gradient(135deg, #4338ca 0%, #7c3aed 100%); }
+    .theme-form { background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%); }
+
+    .face.back.theme-ch4  { background: linear-gradient(135deg, #1e3a8a 0%, #075985 100%); }
+    .face.back.theme-ch16 { background: linear-gradient(135deg, #4c1d95 0%, #6b21a8 100%); }
+    .face.back.theme-ch27 { background: linear-gradient(135deg, #115e59 0%, #065f46 100%); }
+    .face.back.theme-ch18 { background: linear-gradient(135deg, #78350f 0%, #9a3412 100%); }
+    .face.back.theme-ch10 { background: linear-gradient(135deg, #881337 0%, #9f1239 100%); }
+    .face.back.theme-risk { background: linear-gradient(135deg, #312e81 0%, #5b21b6 100%); }
+    .face.back.theme-form { background: linear-gradient(135deg, #134e4a 0%, #1e3a8a 100%); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.92;
+    }
+    .badge {
+      background: rgba(0,0,0,0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .front-body {
+      margin: auto 0;
+      text-align: center;
+      padding: 10px 2px;
+    }
+    .question-en {
+      font-size: clamp(1.18rem, 4.5vw, 1.55rem);
+      font-weight: 800;
+      line-height: 1.35;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      overflow-wrap: break-word;
+    }
+    .question-vi {
+      margin-top: 10px;
+      font-size: clamp(0.9rem, 3.4vw, 1rem);
+      opacity: 0.9;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .flip-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      opacity: 0.78;
+    }
+
+    .back-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .lang-box {
+      background: rgba(0,0,0,0.24);
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .answer-text {
+      font-size: clamp(0.9rem, 3.3vw, 0.98rem);
+      line-height: 1.52;
+      white-space: pre-line;
+      overflow-wrap: break-word;
+    }
+    .formula-box {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fde047;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .formula-box .katex-display {
+      margin: 0.4em 0;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 0;
+    }
+    .formula-box .katex { font-size: 1rem; }
+
+    /* Controls */
+    .controls {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    button.btn {
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--surface);
+      transition: transform 0.1s, filter 0.15s;
+      text-align: center;
+    }
+    button.btn:active { transform: scale(0.97); }
+    .btn-review { background: #dc2626 !important; border-color: #f87171 !important; }
+    .btn-gotit  { background: #16a34a !important; border-color: #4ade80 !important; }
+    .btn-accent { background: #0284c7 !important; border-color: #38bdf8 !important; }
+    .btn-span2 { grid-column: span 2; }
+
+    .shortcuts {
+      margin-top: 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    kbd {
+      background: rgba(255,255,255,0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .done-banner {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(135deg, #16a34a, #0284c7);
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+    }
+    .done-banner.show { display: block; }
+    .done-banner h2 { font-size: 1.35rem; margin-bottom: 8px; }
+    .done-banner p { opacity: 0.92; margin-bottom: 16px; font-size: 0.95rem; }
+    .done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    @media (max-width: 560px) {
+      .filters {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .filters::-webkit-scrollbar { display: none; }
+      .face { padding: 16px 14px; min-height: 270px; }
+      .formula-box .katex { font-size: 0.82rem; }
+      .controls { grid-template-columns: repeat(2, 1fr); }
+      .btn-span2 { grid-column: span 1; }
+      .shortcuts { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Corporate Finance (INS3273) Flashcards</h1>
+    <p class="subtitle">Ross, Westerfield &amp; Jordan (2018)</p>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="stats-bar">
+    <span>Card <strong id="posText">1 / 1</strong></span>
+    <span>Got It: <strong id="knownText">0</strong> • Review: <strong id="reviewText">0</strong></span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="done-banner" id="doneBanner">
+    <h2>Hoàn thành bộ thẻ!</h2>
+    <p id="doneSummary"></p>
+    <div class="done-actions">
+      <button class="btn btn-accent" onclick="resetDeck(false)">Học lại toàn bộ</button>
+      <button class="btn btn-review" id="retryMissedBtn" onclick="studyMissedOnly()">Ôn lại thẻ chưa nhớ</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="card" id="card" onclick="flipCard()">
+      <div class="face front" id="frontFace">
+        <div class="card-top">
+          <span class="badge" id="frontTopic">Topic</span>
+          <span class="badge" id="frontPart">Part A</span>
+        </div>
+        <div class="front-body">
+          <div class="question-en" id="qEn"></div>
+          <div class="question-vi" id="qVi"></div>
+        </div>
+        <div class="flip-hint">Tap / Click card to flip</div>
+      </div>
+
+      <div class="face back" id="backFace">
+        <div class="card-top">
+          <span class="badge" id="backTopic">Topic</span>
+          <span class="badge" id="backPart">Answer</span>
+        </div>
+        <div class="back-body">
+          <div class="formula-box" id="formulaBox" style="display:none;"></div>
+          <div class="lang-box">
+            <div class="answer-text" id="aEn"></div>
+          </div>
+          <div class="lang-box">
+            <div class="answer-text" id="aVi"></div>
+          </div>
+        </div>
+        <div class="flip-hint">Tap / Click to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-review btn-span2" onclick="markCard('review')">Need Review (1)</button>
+    <button class="btn btn-gotit btn-span2" onclick="markCard('known')">Got It! (2)</button>
+    <button class="btn" onclick="prevCard()">← Prev</button>
+    <button class="btn" onclick="nextCard()">Next →</button>
+    <button class="btn btn-accent" onclick="shuffleDeck()">Shuffle</button>
+    <button class="btn" onclick="resetDeck(false)">Reset</button>
+  </div>
+
+  <p class="shortcuts">
+    Phím tắt: <kbd>Space</kbd> Lật thẻ • <kbd>←</kbd> <kbd>→</kbd> Chuyển thẻ • <kbd>1</kbd> Cần ôn lại • <kbd>2</kbd> Đã nhớ
+  </p>
+
+  <script>
+    const CARDS = [
+      // === PART A: CHAPTER 4 - FINANCIAL PLANNING ===
+      {
+        part: "Part A • Theory",
+        cat: "ch4",
+        topic: "Ch.4 Financial Plan",
+        qEn: "What is Financial Planning?",
+        qVi: "Lập kế hoạch tài chính là gì?",
+        aEn: "Financial planning sets the rules for a company's future growth. It states how the company will reach its financial goals, what new assets it needs, and how to pay for them.",
+        aVi: "Lập kế hoạch tài chính đặt ra định hướng cho sự tăng trưởng tương lai của công ty. Nó xác định cách công ty đạt mục tiêu tài chính, cần mua tài sản mới nào và lấy tiền từ đâu để tài trợ."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch4",
+        topic: "Ch.4 Financial Plan",
+        qEn: "What are the main Roles of Financial Planning?",
+        qVi: "Các vai trò chính của lập kế hoạch tài chính là gì?",
+        aEn: "There are four main roles:\na. Examining interactions: Shows how investment and financing choices affect each other.\nb. Exploring options: Helps managers test different business plans.\nc. Avoiding surprises: Warns about future problems and prepares backup plans.\nd. Ensuring feasibility and internal consistency: Checks that all goals match the available money.",
+        aVi: "Có 4 vai trò chính:\na. Xem xét sự tương tác: cho thấy quyết định đầu tư và tài trợ ảnh hưởng lẫn nhau thế nào.\nb. Khám phá lựa chọn: giúp nhà quản lý thử nghiệm các phương án kinh doanh khác nhau.\nc. Tránh bất ngờ: cảnh báo rủi ro tương lai và chuẩn bị kế hoạch dự phòng.\nd. Đảm bảo tính khả thi và nhất quán nội bộ: kiểm tra xem các mục tiêu có khớp với nguồn vốn hiện có không."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch4",
+        topic: "Ch.4 Financial Plan",
+        qEn: "What are the 6 Elements of a Financial Planning Model?",
+        qVi: "6 thành phần của mô hình lập kế hoạch tài chính là gì?",
+        aEn: "Most financial planning models have six elements:\na. Sales forecast: Expected future sales growth.\nb. Pro forma statements: Forecasted income statement and balance sheet.\nc. Asset requirements: New fixed assets and net working capital needed.\nd. Financial requirements: How much money must be raised from outside.\ne. The plug: The financing source used to balance the balance sheet.\nf. Economic assumptions: Expected tax rates, interest rates, and market conditions.",
+        aVi: "Hầu hết mô hình gồm 6 thành phần:\na. Dự báo doanh thu.\nb. Báo cáo tài chính dự kiến (pro forma).\nc. Nhu cầu tài sản (tài sản cố định và vốn lưu động ròng mới).\nd. Nhu cầu tài trợ vốn.\ne. Biến cân bằng (the plug): nguồn vốn bổ sung để bảng cân đối kế toán cân bằng.\nf. Các giả định kinh tế (thuế suất, lãi suất, thị trường)."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch4",
+        topic: "Ch.4 Financial Plan",
+        qEn: "What is the 'Plug' variable in a Financial Planning Model?",
+        qVi: "Biến 'Plug' trong mô hình lập kế hoạch tài chính là gì?",
+        aEn: "The plug is the chosen source of external financing needed to make the projected balance sheet balance. If a firm needs more cash, the plug can be new debt or new equity. If a firm has extra cash, the plug can be paying extra dividends.",
+        aVi: "Biến 'plug' là nguồn tài trợ bên ngoài được chọn để làm cân bằng bảng cân đối kế toán dự kiến. Nếu thiếu tiền, biến plug có thể là vay nợ mới hoặc phát hành cổ phiếu mới. Nếu thừa tiền, có thể dùng để trả thêm cổ tức."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch4",
+        topic: "Ch.4 Financial Plan",
+        qEn: "Compare Internal Growth Rate and Sustainable Growth Rate.",
+        qVi: "So sánh Tỷ lệ tăng trưởng nội tại và Tỷ lệ tăng trưởng bền vững.",
+        aEn: "Internal Growth Rate is the maximum growth rate a firm can reach using only internal funds from retained earnings, with zero external financing.\nSustainable Growth Rate is the maximum growth rate a firm can reach without selling new equity, while keeping its debt-equity ratio constant.",
+        aVi: "Tỷ lệ tăng trưởng nội tại (IGR) là mức tăng trưởng tối đa chỉ dùng vốn nội bộ (lợi nhuận giữ lại), không vay hay phát hành thêm vốn.\nTỷ lệ tăng trưởng bền vững (SGR) là mức tăng trưởng tối đa mà không cần phát hành cổ phiếu mới, vẫn giữ nguyên tỷ lệ nợ trên vốn chủ."
+      },
+
+      // === PART A: CHAPTER 16 - CAPITAL STRUCTURE ===
+      {
+        part: "Part A • Theory",
+        cat: "ch16",
+        topic: "Ch.16 Capital Structure",
+        qEn: "What is Capital Structure and Why is it important? Identify the Optimal Capital Structure.",
+        qVi: "Cấu trúc vốn là gì và tại sao nó quan trọng? Xác định cấu trúc vốn tối ưu.",
+        aEn: "Capital structure is the mix of long-term debt and equity a firm uses to finance its assets. It is important because it affects the firm's WACC, risk, and total value.\nThe optimal capital structure is the debt-equity mix that maximizes the firm's total value and minimizes WACC. At this point, the marginal tax benefit of debt equals the marginal cost of financial distress.",
+        aVi: "Cấu trúc vốn là sự kết hợp giữa nợ dài hạn và vốn chủ sở hữu để tài trợ cho tài sản. Nó quan trọng vì ảnh hưởng trực tiếp tới WACC, rủi ro và giá trị công ty.\nCấu trúc vốn tối ưu là tỷ lệ nợ/vốn chủ giúp tối đa hóa giá trị doanh nghiệp và tối thiểu hóa WACC, tại điểm lợi ích tấm chắn thuế tăng thêm bằng chi phí kiệt quệ tài chính tăng thêm."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch16",
+        topic: "Ch.16 Capital Structure",
+        qEn: "What is the Effect of Financial Leverage?",
+        qVi: "Tác động của đòn bẩy tài chính là gì?",
+        aEn: "Financial leverage is the use of debt in the capital structure. It magnifies both gains and losses for shareholders. When EBIT is high, leverage increases EPS and ROE. When EBIT is low, leverage reduces EPS and ROE and raises the risk of financial distress.",
+        aVi: "Đòn bẩy tài chính là việc sử dụng nợ trong cấu trúc vốn. Nó khuếch đại cả lãi lẫn lỗ cho cổ đông. Khi EBIT cao, đòn bẩy làm tăng EPS và ROE. Khi EBIT thấp, đòn bẩy làm giảm mạnh EPS và ROE, đồng thời tăng rủi ro kiệt quệ tài chính."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch16",
+        topic: "Ch.16 Capital Structure",
+        qEn: "Explain M&M Proposition I and II (without taxes vs. with taxes).",
+        qVi: "Giải thích Định lý M&M I và II (khi không có thuế và có thuế).",
+        aEn: "Without taxes:\na. Prop I: Firm value does not depend on capital structure.\nb. Prop II: Cost of equity rises with debt, so WACC stays constant.\nWith corporate taxes:\na. Prop I: Firm value increases with debt because of the interest tax shield.\nb. Prop II: Cost of equity rises more slowly, so WACC decreases as debt increases.",
+        aVi: "Khi không có thuế:\na. M&M I: Giá trị công ty không phụ thuộc cấu trúc vốn.\nb. M&M II: Chi phí vốn chủ tăng khi nợ tăng, nên WACC không đổi.\nKhi có thuế TNDN:\na. M&M I: Giá trị công ty tăng khi vay nợ nhờ tấm chắn thuế lãi vay.\nb. M&M II: Chi phí vốn chủ tăng chậm hơn, nên WACC giảm khi nợ tăng."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch16",
+        topic: "Ch.16 Capital Structure",
+        qEn: "What is the Static Theory of Capital Structure?",
+        qVi: "Lý thuyết tĩnh về cấu trúc vốn là gì?",
+        aEn: "The static theory says a firm borrows up to the point where the tax benefit from one extra dollar of debt equals the extra cost of financial distress. An optimal capital structure exists because it balances the interest tax shield against financial distress costs.",
+        aVi: "Lý thuyết tĩnh cho rằng công ty sẽ vay nợ tới điểm mà lợi ích tấm chắn thuế từ một đồng nợ tăng thêm bằng đúng chi phí rủi ro kiệt quệ tài chính tăng thêm. Tồn tại một cấu trúc vốn tối ưu nhờ sự đánh đổi này."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch16",
+        topic: "Ch.16 Capital Structure",
+        qEn: "What is the Pecking-Order Theory?",
+        qVi: "Lý thuyết trật tự phân hạng là gì?",
+        aEn: "The pecking-order theory says firms prefer to raise funds in a strict order:\na. First: Internal financing from retained earnings.\nb. Second: Debt.\nc. Last: New equity.\nBecause of this order, very profitable firms borrow less money because they have enough internal cash.",
+        aVi: "Lý thuyết trật tự phân hạng cho rằng doanh nghiệp ưu tiên huy động vốn theo thứ tự:\na. Đầu tiên: Vốn nội bộ từ lợi nhuận giữ lại.\nb. Thứ hai: Vay nợ.\nc. Cuối cùng: Phát hành cổ phiếu mới.\nVì vậy, công ty có lợi nhuận cao thường vay ít nợ hơn."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch16",
+        topic: "Ch.16 Capital Structure",
+        qEn: "How does Static Theory differ from Pecking-Order Theory?",
+        qVi: "Lý thuyết tĩnh khác với Lý thuyết trật tự phân hạng như thế nào?",
+        aEn: "Static theory focuses on long-run strategy and says there is an optimal debt ratio that balances tax shields and distress costs. Pecking-order theory focuses on short-run financing choices and says there is no target debt ratio: debt simply depends on the need for external funds.",
+        aVi: "Lý thuyết tĩnh tập trung vào chiến lược dài hạn và cho rằng có tỷ lệ nợ tối ưu nhờ cân bằng tấm chắn thuế và chi phí kiệt quệ tài chính. Lý thuyết trật tự phân hạng tập trung vào lựa chọn ngắn hạn và không có tỷ lệ nợ mục tiêu: mức nợ chỉ phụ thuộc vào nhu cầu vốn bên ngoài."
+      },
+
+      // === PART A: CHAPTER 27 - LEASING ===
+      {
+        part: "Part A • Theory",
+        cat: "ch27",
+        topic: "Ch.27 Leasing",
+        qEn: "What is Leasing, and who are the Lessee and Lessor?",
+        qVi: "Thuê tài sản (Leasing) là gì? Bên đi thuê và bên cho thuê là ai?",
+        aEn: "A lease is a contract where the owner of an asset gives another party the right to use it in exchange for regular payments. The lessor is the owner of the asset. The lessee is the user who pays to use the asset.",
+        aVi: "Thuê tài sản là hợp đồng trong đó chủ tài sản trao quyền sử dụng tài sản cho bên khác để đổi lấy các khoản tiền thuê định kỳ. Lessor là bên cho thuê (chủ sở hữu), Lessee là bên đi thuê (người sử dụng)."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch27",
+        topic: "Ch.27 Leasing",
+        qEn: "Explain Types and Characteristics of Financial Leases.",
+        qVi: "Giải thích các loại và đặc điểm của Thuê tài chính (Financial Leases).",
+        aEn: "Characteristics of a financial lease:\na. Fully amortized: Lease payments cover the full cost of the asset plus a return.\nb. Triple net lease: The lessee pays for maintenance, insurance, and taxes.\nc. Non-cancelable: Cannot be canceled without a heavy penalty.\n\nThree main types:\na. Tax-oriented lease: Lessor owns the asset for tax purposes and takes depreciation.\nb. Leveraged lease: Lessor borrows most of the asset cost from a lender.\nc. Sale and leaseback: A firm sells its own asset and immediately leases it back.",
+        aVi: "Đặc điểm của thuê tài chính:\na. Khấu hao toàn phần (Fully amortized): tiền thuê đủ bù chi phí mua tài sản và lợi nhuận cho bên cho thuê.\nb. Triple net lease: bên đi thuê tự chịu bảo trì, bảo hiểm và thuế.\nc. Không thể hủy ngang (hoặc phạt rất nặng).\n\n3 loại chính:\na. Thuê định hướng thuế (Tax-oriented): bên cho thuê hưởng khấu hao thuế.\nb. Thuê đòn bẩy (Leveraged lease): bên cho thuê vay phần lớn tiền mua tài sản.\nc. Bán và thuê lại (Sale and leaseback): bán tài sản đang sở hữu rồi thuê lại ngay."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch27",
+        topic: "Ch.27 Leasing",
+        qEn: "Compare Operating Lease vs. Financial (Capital) Lease.",
+        qVi: "So sánh Thuê hoạt động (Operating Lease) và Thuê tài chính (Financial Lease).",
+        aEn: "Operating lease: Short-term, partially amortized, lessor pays maintenance and insurance, and the lessee can cancel the contract.\nFinancial lease: Long-term, fully amortized, lessee pays maintenance, insurance, and taxes, and it cannot be canceled.",
+        aVi: "Thuê hoạt động: ngắn hạn, thanh toán một phần giá trị tài sản, bên cho thuê lo bảo trì và bảo hiểm, bên đi thuê có quyền hủy hợp đồng.\nThuê tài chính: dài hạn, thanh toán toàn bộ giá trị tài sản, bên đi thuê lo bảo trì, bảo hiểm, thuế và không được hủy ngang."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch27",
+        topic: "Ch.27 Leasing",
+        qEn: "What are the main Benefits (Reasons) for Leasing?",
+        qVi: "Các lợi ích chính của việc thuê tài sản là gì?",
+        aEn: "Good reasons for leasing include:\na. Tax advantages: Moving tax shields to the party in a higher tax bracket.\nb. Reduction of uncertainty: The lessor bears the risk of the asset's future resale value.\nc. Lower transaction costs: Easier and cheaper than buying and reselling an asset.\nd. Fewer restrictions: Lease contracts often have fewer rules than bank loans.",
+        aVi: "Các lợi ích hợp lý của việc thuê gồm:\na. Lợi thế thuế: chuyển tấm chắn thuế sang bên có thuế suất cao hơn.\nb. Giảm sự không chắc chắn: bên cho thuê gánh rủi ro giá trị thanh lý tương lai.\nc. Giảm chi phí giao dịch so với mua rồi bán lại.\nd. Ít điều khoản ràng buộc hơn so với vay ngân hàng."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch27",
+        topic: "Ch.27 Leasing",
+        qEn: "What are the Cash Flow Differences between Leasing and Buying?",
+        qVi: "Sự khác biệt dòng tiền giữa Đi thuê và Tự mua là gì?",
+        aEn: "When a firm leases instead of buys, there are three main cash flow differences:\na. Purchase price saved today: Positive cash flow at time zero.\nb. After-tax lease payments: Regular cash outflow each year.\nc. Lost depreciation tax shield: Cash outflow because the lessee cannot depreciate the asset. Also, the firm loses any after-tax salvage value at the end.",
+        aVi: "Khi chọn đi thuê thay vì mua, có 3 khác biệt dòng tiền chính:\na. Tiết kiệm được tiền mua tài sản ngay hôm nay (dòng tiền dương tại t = 0).\nb. Phải trả tiền thuê sau thuế hàng năm (dòng tiền ra).\nc. Mất tấm chắn thuế khấu hao hàng năm (dòng tiền ra vì không sở hữu tài sản) và mất giá trị thanh lý sau thuế cuối kỳ."
+      },
+
+      // === PART A: CHAPTER 18 - SHORT-TERM FINANCE ===
+      {
+        part: "Part A • Theory",
+        cat: "ch18",
+        topic: "Ch.18 Short-Term Finance",
+        qEn: "What are the two Costs of Investment in Current Assets?",
+        qVi: "Hai loại chi phí khi đầu tư vào tài sản ngắn hạn là gì?",
+        aEn: "There are two opposite costs:\na. Carrying costs: Costs that rise when the firm holds too many current assets, such as storage, insurance, and lost interest.\nb. Shortage costs: Costs that rise when the firm holds too few current assets, such as lost sales, stopped production, and emergency order fees.",
+        aVi: "Có hai loại chi phí trái chiều:\na. Chi phí nắm giữ (Carrying costs): tăng khi giữ quá nhiều tài sản ngắn hạn (lưu kho, bảo hiểm, chi phí cơ hội vốn).\nb. Chi phí thiếu hụt (Shortage costs): tăng khi giữ quá ít tài sản ngắn hạn (mất doanh thu, gián đoạn sản xuất, phí đặt hàng khẩn cấp)."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch18",
+        topic: "Ch.18 Short-Term Finance",
+        qEn: "Analyze 2 types of Short-Term Financial Policy and their Characteristics.",
+        qVi: "Phân tích 2 loại Chính sách tài chính ngắn hạn và đặc điểm của chúng.",
+        aEn: "1. Flexible (Conservative) Policy:\na. High ratio of current assets to sales (large cash, big inventory, easy credit).\nb. Less short-term debt, more long-term financing.\nc. High liquidity and high carrying costs, but low shortage costs.\n\n2. Restrictive (Aggressive) Policy:\na. Low ratio of current assets to sales (low cash, small inventory, tight credit).\nb. Heavy use of short-term debt.\nc. Low carrying costs, but high shortage and liquidity risk.",
+        aVi: "1. Chính sách Linh hoạt / Thận trọng (Flexible):\na. Tỷ lệ tài sản ngắn hạn/doanh thu cao (nhiều tiền mặt, tồn kho lớn, bán chịu thoáng).\nb. Ít nợ ngắn hạn, dùng nhiều vốn dài hạn.\nc. Thanh khoản cao, chi phí nắm giữ cao, chi phí thiếu hụt thấp.\n\n2. Chính sách Thắt chặt / Mạo hiểm (Restrictive):\na. Tỷ lệ tài sản ngắn hạn/doanh thu thấp (ít tiền mặt, tồn kho nhỏ, bán chịu chặt).\nb. Dùng nhiều nợ ngắn hạn.\nc. Chi phí nắm giữ thấp nhưng rủi ro thiếu hụt và mất thanh khoản cao."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch18",
+        topic: "Ch.18 Short-Term Finance",
+        qEn: "What is the difference between Operating Cycle and Cash Cycle?",
+        qVi: "Sự khác nhau giữa Chu kỳ hoạt động (Operating Cycle) và Chu kỳ tiền mặt (Cash Cycle) là gì?",
+        aEn: "Operating Cycle is the time from buying inventory until collecting cash from customers. It equals Inventory Period plus Accounts Receivable Period.\nCash Cycle is the number of days between paying cash for inventory and collecting cash from sales. It equals Operating Cycle minus Accounts Payable Period.",
+        aVi: "Chu kỳ hoạt động là thời gian từ lúc nhập hàng tồn kho đến khi thu được tiền bán hàng (= Kỳ tồn kho + Kỳ thu tiền).\nChu kỳ tiền mặt là số ngày từ lúc trả tiền cho nhà cung cấp đến khi thu tiền từ khách hàng (= Chu kỳ hoạt động − Kỳ phải trả)."
+      },
+
+      // === PART A: CHAPTER 10 & 11 - PROJECT CASHFLOWS & ANALYSIS ===
+      {
+        part: "Part A • Theory",
+        cat: "ch10",
+        topic: "Ch.10 & 11 Project CF",
+        qEn: "Define and Analyze Incremental Cash Flows in Capital Budgeting.",
+        qVi: "Định nghĩa và phân tích Dòng tiền tăng thêm (Incremental Cash Flows) trong hoạch định ngân sách vốn.",
+        aEn: "Incremental cash flows are any changes in the firm's future cash flows that occur directly from accepting a project (Stand-alone principle).\n\nHow to analyze them:\na. Include Opportunity Costs: Best alternative value lost by using existing assets.\nb. Include Side Effects (Erosion): Impact on sales of existing products.\nc. Include Net Working Capital (NWC): Cash tied up at start and recovered at end.\nd. Ignore Sunk Costs: Past costs that cannot be recovered.\ne. Ignore Financing Costs: Interest and dividends are already in the discount rate.",
+        aVi: "Dòng tiền tăng thêm là mọi thay đổi trong dòng tiền tương lai của công ty phát sinh trực tiếp từ việc chấp nhận dự án (theo nguyên tắc độc lập).\n\nCách phân tích:\na. Tính Chi phí cơ hội (giá trị tốt nhất bị bỏ lỡ khi dùng tài sản sẵn có).\nb. Tính Tác động phụ / Xói mòn (Erosion) lên doanh thu sản phẩm hiện tại.\nc. Tính Vốn lưu động ròng (NWC) bỏ ra đầu kỳ và thu hồi cuối kỳ.\nd. Bỏ qua Chi phí chìm (Sunk costs) đã chi trong quá khứ.\ne. Bỏ qua Chi phí tài trợ (lãi vay, cổ tức) vì đã nằm trong WACC."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch10",
+        topic: "Ch.10 & 11 Project CF",
+        qEn: "What are Irrelevant Cash Flows? Give examples.",
+        qVi: "Dòng tiền không thích hợp là gì? Cho ví dụ.",
+        aEn: "Irrelevant cash flows do not change when you accept or reject a project, so you must ignore them. Main examples are:\na. Sunk costs: Money already spent in the past that cannot be recovered, like past research or consulting fees.\nb. Financing costs: Interest payments and dividends, because they are already in the discount rate.",
+        aVi: "Dòng tiền không thích hợp là các khoản không thay đổi dù có làm dự án hay không nên phải bỏ qua:\na. Chi phí chìm (Sunk costs): tiền đã chi trong quá khứ và không thể thu hồi (như phí nghiên cứu thị trường đã trả).\nb. Chi phí tài trợ (lãi vay, cổ tức): đã được tính vào tỷ lệ chiết khấu WACC."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch10",
+        topic: "Ch.10 & 11 Project CF",
+        qEn: "What is Scenario Analysis vs. Sensitivity Analysis?",
+        qVi: "Phân tích kịch bản khác Phân tích độ nhạy thế nào?",
+        aEn: "Scenario analysis checks how NPV changes when several variables change together in a best case, base case, and worst case. Sensitivity analysis changes only one variable at a time, while holding all others constant, to see which input affects NPV the most.",
+        aVi: "Phân tích kịch bản (Scenario) xem NPV thay đổi thế nào khi nhiều biến cùng thay đổi (tốt nhất, cơ sở, xấu nhất). Phân tích độ nhạy (Sensitivity) chỉ thay đổi từng biến một (giữ nguyên các biến khác) để tìm biến ảnh hưởng mạnh nhất tới NPV."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch10",
+        topic: "Ch.10 & 11 Project CF",
+        qEn: "What is Break-Even Analysis (Accounting, Cash, Financial)?",
+        qVi: "Phân tích hòa vốn (Kế toán, Tiền mặt, Tài chính) là gì?",
+        aEn: "Break-even analysis finds the sales volume Q needed to break even:\na. Accounting break-even: Net income equals zero.\nb. Cash break-even: Operating cash flow equals zero.\nc. Financial break-even: NPV equals zero.",
+        aVi: "Phân tích hòa vốn tìm sản lượng bán Q để đạt điểm hòa vốn:\na. Hòa vốn kế toán: Lợi nhuận ròng = 0.\nb. Hòa vốn tiền mặt: Dòng tiền hoạt động OCF = 0.\nc. Hòa vốn tài chính: NPV = 0."
+      },
+      {
+        part: "Part A • Theory",
+        cat: "ch10",
+        topic: "Ch.9 & 10 Project CF",
+        qEn: "NPV vs. IRR: Which rule is better and when do they conflict?",
+        qVi: "NPV và IRR: Tiêu chuẩn nào tốt hơn và khi nào chúng mâu thuẫn?",
+        aEn: "NPV is always better because it directly measures the dollar value added to the firm. NPV and IRR can conflict when projects are mutually exclusive, due to:\na. Different project sizes or scales.\nb. Different timing of cash flows.\nc. Unconventional cash flows (multiple sign changes cause multiple IRRs).",
+        aVi: "NPV luôn tốt hơn vì đo lường trực tiếp giá trị tiền tăng thêm cho công ty. NPV và IRR có thể mâu thuẫn với các dự án loại trừ nhau do:\na. Khác biệt về quy mô vốn đầu tư.\nb. Khác biệt về thời điểm dòng tiền.\nc. Dòng tiền đổi dấu nhiều lần tạo ra nhiều IRR."
+      },
+
+      // === TOPIC 6: FINANCIAL RISK MANAGEMENT (HORCHER 2005) ===
+      {
+        part: "Topic 6 • Theory",
+        cat: "risk",
+        topic: "Topic 6 Financial Risk",
+        qEn: "What are the 5 Main Types (Characteristics) of Financial Risk?",
+        qVi: "5 loại (đặc điểm) chính của Rủi ro tài chính (Financial Risk) là gì?",
+        aEn: "According to Horcher (2005), the five main types of financial risk are:\na. Market risk: Loss from changes in interest rates, exchange rates, stock prices, or commodity prices.\nb. Credit risk: A borrower or counterparty fails to pay money owed on time.\nc. Liquidity risk: Not having enough cash to pay bills, or unable to sell assets quickly at fair value.\nd. Operational risk: Loss from failed internal systems, human error, or fraud.\ne. Legal and regulatory risk: Loss from lawsuits, invalid contracts, or new government laws.",
+        aVi: "Theo Horcher (2005), 5 đặc điểm / loại rủi ro tài chính chính gồm:\na. Rủi ro thị trường (Market risk): biến động lãi suất, tỷ giá, giá cổ phiếu, giá hàng hóa.\nb. Rủi ro tín dụng (Credit risk): đối tác hoặc người vay mất khả năng trả nợ đúng hạn.\nc. Rủi ro thanh khoản (Liquidity risk): thiếu tiền mặt trả nợ ngắn hạn hoặc khó bán tài sản nhanh mà không bị ép giá.\nd. Rủi ro hoạt động (Operational risk): lỗi quy trình nội bộ, sai sót con người, sự cố hệ thống hoặc gian lận.\ne. Rủi ro pháp lý & quy định (Legal/Regulatory risk): tranh chấp hợp đồng, kiện tụng hoặc thay đổi luật pháp."
+      },
+
+      // === PART B: FORMULAS ===
+      {
+        part: "Part B • Formula",
+        cat: "form",
+        topic: "Ch.4 Formula • EFN",
+        qEn: "What is the formula for EFN (External Financing Needed)?",
+        qVi: "Công thức tính Nhu cầu tài trợ bên ngoài (EFN)?",
+        formula: `$$\\text{EFN} = \\Delta \\text{Assets} - \\Delta \\text{Spont. Liab.} - \\Delta \\text{RE}$$
+$$\\text{EFN} = \\left(\\frac{A}{S}\\right)\\Delta S - \\left(\\frac{L^*}{S}\\right)\\Delta S - \\text{PM} \\times S_1 \\times b$$
+$$\\text{Full-Capacity Sales} = \\frac{\\text{Current Sales}}{\\text{Capacity \\%}}$$`,
+        aEn: "$A$ is total assets, $S$ is current sales, $\\Delta S$ is change in sales, $L^*$ is spontaneous liabilities like accounts payable, $\\text{PM}$ is profit margin, $S_1$ is projected sales, and $b$ is the retention ratio.",
+        aVi: "$A$ là tổng tài sản, $S$ là doanh thu hiện tại, $L^*$ là nợ phải trả tự phát (như phải trả người bán), $\\text{PM}$ là biên lợi nhuận ròng, $S_1$ là doanh thu dự kiến, $b$ là tỷ lệ lợi nhuận giữ lại ($1 - \\text{tỷ lệ chia cổ tức}$)."
+      },
+      {
+        part: "Part B • Formula",
+        cat: "form",
+        topic: "Ch.14 & 16 Formula • WACC & Value",
+        qEn: "What are the formulas for WACC and Company Value?",
+        qVi: "Công thức tính WACC và Giá trị công ty (Value of the Company)?",
+        formula: `$$\\text{WACC} = \\frac{E}{V} R_E + \\frac{P}{V} R_P + \\frac{D}{V} R_D (1 - T_C)$$
+$$V_L = V_U + T_C \\times D$$
+$$R_E = R_U + (R_U - R_D) \\frac{D}{E} (1 - T_C)$$`,
+        aEn: "$E$ is equity value, $D$ is debt value, $P$ is preferred stock, and $V = E + P + D$. Under M&M with taxes, debt increases firm value $V_L$ by the interest tax shield $T_C \\times D$.",
+        aVi: "$E$ là giá trị thị trường vốn chủ, $D$ là giá trị thị trường nợ, $P$ là cổ phiếu ưu đãi, $V = E + P + D$, $T_C$ là thuế suất TNDN. Theo M&M có thuế, vay nợ làm tăng giá trị công ty $V_L$ đúng bằng tấm chắn thuế $T_C \\times D$."
+      },
+      {
+        part: "Part B • Formula",
+        cat: "form",
+        topic: "Ch.27 Formula • NAL",
+        qEn: "What is the formula for NAL (Net Advantage to Leasing)?",
+        qVi: "Công thức tính Lợi ích ròng từ việc thuê (NAL)?",
+        formula: `$$\\text{NAL} = \\text{Cost Saved} - \\text{PV}(\\text{After-Tax Outflows})$$
+$$\\text{Annual Outflow} = \\text{Lease}(1 - T_C) + \\text{Depr.} \\times T_C$$
+$$\\text{Discount Rate} = R_D (1 - T_C) \\quad (\\text{Lease if } \\text{NAL} > 0)$$`,
+        aEn: "Discount the yearly lease outflows, plus any lost after-tax salvage value at the end, using the after-tax cost of debt $R_D (1 - T_C)$. If $\\text{NAL} > 0$, leasing is cheaper than buying.",
+        aVi: "Chiết khấu các dòng tiền ra hàng năm khi thuê (tiền thuê sau thuế + tấm chắn thuế khấu hao bị mất, và giá trị thanh lý sau thuế bị mất cuối kỳ nếu có) bằng lãi suất vay sau thuế $R_D (1 - T_C)$. Nếu $\\text{NAL} > 0$ thì nên thuê."
+      },
+      {
+        part: "Part B • Formula",
+        cat: "form",
+        topic: "Ch.18 & 20 Formula • Cycles",
+        qEn: "What are the formulas for Inventory, Receivables, Payables, Operating & Cash Cycles?",
+        qVi: "Công thức Chu kỳ tồn kho, Phải thu, Phải trả, Chu kỳ hoạt động & Chu kỳ tiền mặt?",
+        formula: `$$\\text{Inventory Period} = \\frac{365}{\\text{COGS} / \\text{Inventory}}$$
+$$\\text{AR Period} = \\frac{365}{\\text{Sales} / \\text{AR}}, \\quad \\text{AP Period} = \\frac{365}{\\text{COGS} / \\text{AP}}$$
+$$\\text{Operating Cycle} = \\text{Inventory Period} + \\text{AR Period}$$
+$$\\text{Cash Cycle} = \\text{Operating Cycle} - \\text{AP Period}$$`,
+        aEn: "The operating cycle is the time from buying inventory until collecting cash from customers. The cash cycle is the number of days the firm must finance its operations with its own cash.",
+        aVi: "Chu kỳ hoạt động là thời gian từ lúc nhập hàng tồn kho đến khi thu được tiền bán hàng. Chu kỳ tiền mặt là số ngày công ty phải tự bỏ vốn tài trợ (từ lúc trả tiền nhà cung cấp đến lúc thu tiền khách hàng)."
+      },
+      {
+        part: "Part B • Formula",
+        cat: "form",
+        topic: "Ch.9 & 10 Formula • NPV, IRR, OCF",
+        qEn: "What are the formulas for NPV, IRR, and Operating Cash Flow (OCF)?",
+        qVi: "Công thức tính NPV, IRR và Dòng tiền hoạt động (OCF)?",
+        formula: `$$\\text{NPV} = -CF_0 + \\sum_{t=1}^{n} \\frac{CF_t}{(1 + R)^t} \\quad (\\text{NPV} > 0)$$
+$$\\text{IRR} = R \\text{ where } \\text{NPV} = 0 \\quad (\\text{IRR} > R)$$
+$$\\text{OCF}_1 = \\text{Sales} - \\text{Costs} - \\text{Taxes}$$
+$$\\text{OCF}_2 = \\text{Net Income} + \\text{Depreciation}$$
+$$\\text{OCF}_3 = (\\text{Sales} - \\text{Costs})(1 - T_C) + \\text{Depr.} \\times T_C$$`,
+        aEn: "$\\text{NPV}$ measures the dollar value added by a project today. $\\text{IRR}$ is the break-even discount rate that makes $\\text{NPV} = 0$. All three $\\text{OCF}$ formulas give the exact same result when there is no interest expense.",
+        aVi: "$\\text{NPV}$ đo lường giá trị tiền tăng thêm hôm nay (chấp nhận nếu $\\text{NPV} > 0$). $\\text{IRR}$ là tỷ suất chiết khấu làm $\\text{NPV} = 0$ (chấp nhận nếu $\\text{IRR} > R$). Cả 3 cách tính $\\text{OCF}$ cho kết quả giống nhau khi không có chi phí lãi vay."
+      }
+    ];
+
+    const FILTER_OPTIONS = [
+      { id: "all", label: "All Cards" },
+      { id: "partA", label: "Theory" },
+      { id: "form", label: "Formulas" },
+      { id: "ch4", label: "Ch.4 Plan" },
+      { id: "ch16", label: "Ch.16 Capital" },
+      { id: "ch27", label: "Ch.27 Lease" },
+      { id: "ch18", label: "Ch.18 Short-Term" },
+      { id: "ch10", label: "Ch.10/11 CF" },
+      { id: "risk", label: "Topic 6 Risk" }
+    ];
+
+    let activeFilter = "all";
+    let deck = [...CARDS];
+    let idx = 0;
+    let statusMap = new Map();
+
+    const filtersEl = document.getElementById("filters");
+    const cardEl = document.getElementById("card");
+    const frontFace = document.getElementById("frontFace");
+    const backFace = document.getElementById("backFace");
+    const doneBanner = document.getElementById("doneBanner");
+    const stageEl = document.getElementById("stage");
+
+    function renderFilters() {
+      filtersEl.innerHTML = FILTER_OPTIONS.map(f =>
+        `<button class="pill ${activeFilter === f.id ? "active" : ""}" onclick="setFilter('${f.id}')">${f.label}</button>`
+      ).join("");
+    }
+
+    function setFilter(id) {
+      activeFilter = id;
+      renderFilters();
+      resetDeck(false);
+    }
+
+    function getFilteredCards() {
+      if (activeFilter === "all") return [...CARDS];
+      if (activeFilter === "partA") return CARDS.filter(c => c.cat !== "form");
+      return CARDS.filter(c => c.cat === activeFilter);
+    }
+
+    function resetDeck(keepStatus = false) {
+      deck = getFilteredCards();
+      idx = 0;
+      if (!keepStatus) statusMap.clear();
+      doneBanner.classList.remove("show");
+      stageEl.style.display = "block";
+      renderCard();
+    }
+
+    function studyMissedOnly() {
+      const missed = deck.filter(c => statusMap.get(c) !== "known");
+      if (!missed.length) return resetDeck(false);
+      deck = missed;
+      idx = 0;
+      doneBanner.classList.remove("show");
+      stageEl.style.display = "block";
+      renderCard();
+    }
+
+    function shuffleDeck() {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      idx = 0;
+      doneBanner.classList.remove("show");
+      stageEl.style.display = "block";
+      renderCard();
+    }
+
+    function renderCard() {
+      cardEl.classList.remove("flipped");
+      const c = deck[idx];
+      const themeClass = "theme-" + c.cat;
+      frontFace.className = "face front " + themeClass;
+      backFace.className = "face back " + themeClass;
+
+      document.getElementById("frontTopic").textContent = c.topic;
+      document.getElementById("backTopic").textContent = c.topic;
+      document.getElementById("frontPart").textContent = c.part;
+      document.getElementById("backPart").textContent = c.part;
+      document.getElementById("qEn").textContent = c.qEn;
+      document.getElementById("qVi").textContent = c.qVi;
+      document.getElementById("aEn").textContent = c.aEn;
+      document.getElementById("aVi").textContent = c.aVi;
+
+      const fBox = document.getElementById("formulaBox");
+      if (c.formula) {
+        fBox.style.display = "block";
+        fBox.textContent = c.formula;
+      } else {
+        fBox.style.display = "none";
+      }
+      renderMath();
+      updateStats();
+    }
+
+    function renderMath() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(backFace, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    window.addEventListener("load", renderMath);
+
+    function updateStats() {
+      const knownCount = deck.filter(c => statusMap.get(c) === "known").length;
+      const reviewCount = deck.filter(c => statusMap.get(c) === "review").length;
+      document.getElementById("posText").textContent = `${idx + 1} / ${deck.length}`;
+      document.getElementById("knownText").textContent = knownCount;
+      document.getElementById("reviewText").textContent = reviewCount;
+      document.getElementById("progressFill").style.width = `${(knownCount / deck.length) * 100}%`;
+    }
+
+    function flipCard() {
+      cardEl.classList.toggle("flipped");
+    }
+
+    function nextCard() {
+      if (idx < deck.length - 1) {
+        idx++;
+        renderCard();
+      } else {
+        showDone();
+      }
+    }
+
+    function prevCard() {
+      if (idx > 0) {
+        idx--;
+        renderCard();
+      }
+    }
+
+    function markCard(state) {
+      statusMap.set(deck[idx], state);
+      updateStats();
+      nextCard();
+    }
+
+    function showDone() {
+      const knownCount = deck.filter(c => statusMap.get(c) === "known").length;
+      const missedCount = deck.length - knownCount;
+      stageEl.style.display = "none";
+      doneBanner.classList.add("show");
+      document.getElementById("doneSummary").textContent =
+        `Bạn đã nhớ ${knownCount}/${deck.length} thẻ. Còn ${missedCount} thẻ cần ôn lại.`;
+      document.getElementById("retryMissedBtn").style.display = missedCount > 0 ? "inline-block" : "none";
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      else if (e.code === "ArrowRight") nextCard();
+      else if (e.code === "ArrowLeft") prevCard();
+      else if (e.key === "1") markCard("review");
+      else if (e.key === "2") markCard("known");
+    });
+
+    renderFilters();
+    renderCard();
+  </script>
+</body>
+</html>
