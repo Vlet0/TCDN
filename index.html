@@ -325,6 +325,148 @@
       overflow-wrap: break-word;
     }
 
+    /* Mode tabs */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 760px;
+      margin-bottom: 14px;
+      justify-content: center;
+    }
+    .mode-tab {
+      flex: 1;
+      max-width: 220px;
+      padding: 10px 0;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-tab.active {
+      background: #a78bfa;
+      color: #0f172a;
+      border-color: #a78bfa;
+    }
+
+    /* Quiz panel */
+    #quizPanel {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    #quizPanel.show { display: flex; }
+
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .quiz-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .quiz-q-en {
+      font-size: clamp(1rem, 3.8vw, 1.25rem);
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .quiz-q-vi {
+      font-size: clamp(0.82rem, 3vw, 0.92rem);
+      color: rgba(248,250,252,0.75);
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .quiz-opt {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: clamp(0.82rem, 2.9vw, 0.9rem);
+      line-height: 1.45;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+      white-space: pre-line;
+      overflow-wrap: break-word;
+    }
+    .quiz-opt:hover:not(:disabled) { background: rgba(255,255,255,0.11); transform: translateX(3px); }
+    .quiz-opt:disabled { cursor: default; }
+    .quiz-opt.correct  { background: rgba(22,163,74,0.25);  border-color: #4ade80; color: #bbf7d0; }
+    .quiz-opt.wrong    { background: rgba(220,38,38,0.22);  border-color: #f87171; color: #fecaca; }
+    .quiz-opt.reveal   { background: rgba(22,163,74,0.15);  border-color: #4ade80; color: #bbf7d0; }
+
+    /* Full answer reveal box */
+    .quiz-reveal {
+      display: none;
+      background: rgba(15,23,42,0.7);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: clamp(0.82rem, 2.9vw, 0.9rem);
+      line-height: 1.55;
+      white-space: pre-line;
+      overflow-wrap: break-word;
+    }
+    .quiz-reveal.show { display: block; }
+    .quiz-reveal .reveal-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4ade80;
+      margin-bottom: 8px;
+    }
+    .quiz-reveal .formula-box {
+      margin-top: 10px;
+    }
+    .quiz-reveal .note-box {
+      margin-top: 10px;
+    }
+
+    /* Quiz score bar */
+    .quiz-stats {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .quiz-stats strong { color: var(--text); }
+
+    /* Quiz nav */
+    .quiz-nav {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .done-banner {
       display: none;
       width: 100%;
@@ -365,13 +507,18 @@
     <p class="subtitle">Ross, Westerfield &amp; Jordan (2018)</p>
   </header>
 
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tabFlash" onclick="switchMode('flash')">🃏 Flashcard</button>
+    <button class="mode-tab" id="tabQuiz"  onclick="switchMode('quiz')">📝 Trắc nghiệm</button>
+  </div>
+
   <div class="filters" id="filters"></div>
 
-  <div class="stats-bar">
+  <div class="stats-bar" id="statsBar">
     <span>Card <strong id="posText">1 / 1</strong></span>
     <span>Got It: <strong id="knownText">0</strong> • Review: <strong id="reviewText">0</strong></span>
   </div>
-  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
 
   <div class="done-banner" id="doneBanner">
     <h2>Hoàn thành bộ thẻ!</h2>
@@ -382,7 +529,7 @@
     </div>
   </div>
 
-  <div class="swipe-hint">
+  <div class="swipe-hint" id="swipeHint">
     <span>← Vuốt phải: thẻ trước</span>
     <span>Vuốt trái: thẻ tiếp →</span>
   </div>
@@ -421,7 +568,7 @@
     </div>
   </div>
 
-  <div class="controls">
+  <div class="controls" id="flashControls">
     <button class="btn btn-review btn-span2" onclick="markCard('review')">Need Review (1)</button>
     <button class="btn btn-gotit btn-span2" onclick="markCard('known')">Got It! (2)</button>
     <button class="btn" onclick="prevCard()">← Prev</button>
@@ -430,9 +577,39 @@
     <button class="btn" onclick="resetDeck(false)">Reset</button>
   </div>
 
-  <p class="shortcuts">
+  <p class="shortcuts" id="flashShortcuts">
     Phím tắt: <kbd>Space</kbd> Lật thẻ • <kbd>←</kbd> <kbd>→</kbd> Chuyển thẻ • <kbd>1</kbd> Cần ôn lại • <kbd>2</kbd> Đã nhớ
   </p>
+
+  <!-- ===== QUIZ PANEL ===== -->
+  <div class="quiz-stats" id="quizStats" style="display:none;">
+    <span>Câu <strong id="qzPos">1 / 1</strong></span>
+    <span>✅ <strong id="qzCorrect">0</strong> &nbsp;❌ <strong id="qzWrong">0</strong></span>
+  </div>
+  <div class="progress-track" id="quizTrack" style="display:none; width:100%; max-width:680px; margin-bottom:14px;">
+    <div class="progress-fill" id="quizFill"></div>
+  </div>
+
+  <div id="quizPanel">
+    <div class="quiz-card">
+      <div class="quiz-meta" id="qzMeta"></div>
+      <div class="quiz-q-en" id="qzQen"></div>
+      <div class="quiz-q-vi" id="qzQvi"></div>
+      <div class="quiz-options" id="qzOptions"></div>
+    </div>
+    <div class="quiz-reveal" id="qzReveal">
+      <div class="reveal-label">✅ Đáp án đúng</div>
+      <div class="formula-box" id="qzFormula" style="display:none;"></div>
+      <div style="margin-top:8px;" id="qzAen"></div>
+      <div style="margin-top:8px; opacity:0.82;" id="qzAvi"></div>
+      <div class="note-box" id="qzNote" style="display:none; margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div class="quiz-nav" id="quizNav" style="display:none;">
+    <button class="btn btn-accent" onclick="quizNext()" id="qzNextBtn" style="grid-column:span 2;">Câu tiếp theo →</button>
+    <button class="btn" onclick="startQuiz()" style="grid-column:span 2; display:none;" id="qzRestartBtn">Chơi lại</button>
+  </div>
 
   <script>
     const CARDS = [
@@ -1015,6 +1192,200 @@ $$R_E = R_U + (R_U - R_D)\\frac{D}{E}(1 - T_C)$$`,
       else if (e.key === "1") markCard("review");
       else if (e.key === "2") markCard("known");
     });
+
+    // ===== MODE SWITCHING =====
+    let currentMode = "flash";
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("tabFlash").classList.toggle("active", mode === "flash");
+      document.getElementById("tabQuiz").classList.toggle("active",  mode === "quiz");
+
+      const flashEls = ["swipeHint", "stage", "flashControls", "flashShortcuts", "statsBar", "progressTrack", "doneBanner"];
+      const quizEls  = ["quizStats", "quizTrack", "quizPanel", "quizNav"];
+
+      document.getElementById("swipeHint").style.display      = mode === "flash" ? "flex" : "none";
+      document.getElementById("stage").style.display          = mode === "flash" ? "block" : "none";
+      document.getElementById("flashControls").style.display  = mode === "flash" ? "grid" : "none";
+      document.getElementById("flashShortcuts").style.display = mode === "flash" ? "" : "none";
+      document.getElementById("statsBar").style.display       = mode === "flash" ? "flex" : "none";
+      document.getElementById("progressTrack").style.display  = mode === "flash" ? "block" : "none";
+      document.getElementById("doneBanner").style.display     = "none";
+
+      if (mode === "quiz") {
+        document.getElementById("quizStats").style.display = "flex";
+        document.getElementById("quizTrack").style.display = "block";
+        document.getElementById("quizNav").style.display   = "grid";
+        document.getElementById("quizPanel").classList.add("show");
+        startQuiz();
+      } else {
+        document.getElementById("quizStats").style.display = "none";
+        document.getElementById("quizTrack").style.display = "none";
+        document.getElementById("quizNav").style.display   = "none";
+        document.getElementById("quizPanel").classList.remove("show");
+        resetDeck(false);
+      }
+    }
+
+    // ===== QUIZ ENGINE =====
+    let quizDeck = [];
+    let qzIdx = 0;
+    let qzCorrectCount = 0;
+    let qzWrongCount = 0;
+    let qzAnswered = false;
+
+    function startQuiz() {
+      quizDeck = getFilteredCards().filter(c => c.aEn); // need text answer
+      // shuffle
+      for (let i = quizDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [quizDeck[i], quizDeck[j]] = [quizDeck[j], quizDeck[i]];
+      }
+      qzIdx = 0;
+      qzCorrectCount = 0;
+      qzWrongCount = 0;
+      document.getElementById("qzNextBtn").style.display = "none";
+      document.getElementById("qzRestartBtn").style.display = "none";
+      renderQuiz();
+    }
+
+    function getDistractors(correctCard, n) {
+      const pool = CARDS.filter(c => c !== correctCard && c.aEn);
+      const shuffled = pool.sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, n);
+    }
+
+    // Truncate long answer text for option display (keep first 2 sentences / 160 chars)
+    function shortAnswer(text) {
+      const lines = text.split("\n");
+      const first = lines[0].trim();
+      return first.length > 160 ? first.slice(0, 157) + "…" : first;
+    }
+
+    function renderQuiz() {
+      qzAnswered = false;
+      const c = quizDeck[qzIdx];
+
+      document.getElementById("qzMeta").textContent = c.topic + " • " + c.part;
+      document.getElementById("qzQen").textContent  = c.qEn;
+      document.getElementById("qzQvi").textContent  = c.qVi;
+
+      // Build 4 options: 1 correct + 3 distractors, shuffled
+      const distractors = getDistractors(c, 3);
+      const options = [
+        { card: c, correct: true },
+        ...distractors.map(d => ({ card: d, correct: false }))
+      ].sort(() => Math.random() - 0.5);
+
+      const optContainer = document.getElementById("qzOptions");
+      optContainer.innerHTML = "";
+      options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-opt";
+        btn.textContent = shortAnswer(opt.card.aEn);
+        btn.dataset.correct = opt.correct;
+        btn.onclick = () => handleAnswer(btn, opt.correct);
+        optContainer.appendChild(btn);
+      });
+
+      // Hide reveal
+      const reveal = document.getElementById("qzReveal");
+      reveal.classList.remove("show");
+
+      document.getElementById("qzNextBtn").style.display    = "none";
+      document.getElementById("qzRestartBtn").style.display = "none";
+
+      updateQuizStats();
+
+      // Render math in quiz reveal area after content changes
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.getElementById("quizPanel"), {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$",  right: "$",  display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function handleAnswer(btn, isCorrect) {
+      if (qzAnswered) return;
+      qzAnswered = true;
+
+      const allBtns = document.querySelectorAll(".quiz-opt");
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === "true") b.classList.add("reveal");
+      });
+
+      if (isCorrect) {
+        btn.classList.remove("reveal");
+        btn.classList.add("correct");
+        qzCorrectCount++;
+      } else {
+        btn.classList.add("wrong");
+        qzWrongCount++;
+      }
+
+      // Show full answer
+      const c = quizDeck[qzIdx];
+      const reveal = document.getElementById("qzReveal");
+      document.getElementById("qzAen").textContent = c.aEn;
+      document.getElementById("qzAvi").textContent = c.aVi;
+
+      const fBox = document.getElementById("qzFormula");
+      if (c.formula) { fBox.style.display = "block"; fBox.textContent = c.formula; }
+      else            { fBox.style.display = "none"; }
+
+      const nBox = document.getElementById("qzNote");
+      if (c.note) { nBox.style.display = "block"; nBox.textContent = c.note; }
+      else         { nBox.style.display = "none"; }
+
+      reveal.classList.add("show");
+
+      // Render math in reveal
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(reveal, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$",  right: "$",  display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      updateQuizStats();
+
+      const isLast = qzIdx >= quizDeck.length - 1;
+      if (!isLast) {
+        document.getElementById("qzNextBtn").style.display = "block";
+      } else {
+        document.getElementById("qzNextBtn").style.display    = "none";
+        document.getElementById("qzRestartBtn").style.display = "block";
+        document.getElementById("qzRestartBtn").textContent =
+          `🏁 Kết thúc! ${qzCorrectCount}/${quizDeck.length} đúng — Chơi lại`;
+      }
+
+      // Auto-scroll reveal into view on mobile
+      reveal.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function quizNext() {
+      if (qzIdx < quizDeck.length - 1) {
+        qzIdx++;
+        renderQuiz();
+        document.getElementById("quizPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function updateQuizStats() {
+      document.getElementById("qzPos").textContent      = `${qzIdx + 1} / ${quizDeck.length}`;
+      document.getElementById("qzCorrect").textContent  = qzCorrectCount;
+      document.getElementById("qzWrong").textContent    = qzWrongCount;
+      const pct = quizDeck.length ? ((qzCorrectCount + qzWrongCount) / quizDeck.length) * 100 : 0;
+      document.getElementById("quizFill").style.width   = pct + "%";
+    }
 
     renderFilters();
     renderCard();
