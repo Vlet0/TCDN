@@ -1255,10 +1255,15 @@ $$R_E = R_U + (R_U - R_D)\\frac{D}{E}(1 - T_C)$$`,
       return shuffled.slice(0, n);
     }
 
-    // Truncate long answer text for option display (keep first 2 sentences / 160 chars)
+    // Strip LaTeX delimiters and truncate for option display
     function shortAnswer(text) {
-      const lines = text.split("\n");
-      const first = lines[0].trim();
+      // Remove $$...$$ and $...$ blocks entirely
+      let clean = text
+        .replace(/\$\$[\s\S]*?\$\$/g, "")
+        .replace(/\$[^$\n]+?\$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const first = clean.split("\n")[0].trim();
       return first.length > 160 ? first.slice(0, 157) + "…" : first;
     }
 
